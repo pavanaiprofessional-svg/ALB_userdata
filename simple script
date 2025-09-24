@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# Configure SSH keepalive
+echo "ClientAliveInterval 60" >> /etc/ssh/sshd_config
+
+# Set system locale
+echo "LANG=en_US.utf-8" >> /etc/environment
+echo "LC_ALL=en_US.utf-8" >> /etc/environment
+
+# Restart SSH
+systemctl restart sshd.service
+
+# Install Apache and PHP
+yum install -y httpd php
+
+# Create index.php file
+cat << 'EOF' > /var/www/html/index.php
+<?php
+$hostname = gethostname();
+echo "<h1><center><pre>$hostname</pre></center></h1>";
+echo "<h1><center>wiki.getitnow.world</center></h1>";
+?>
+EOF
+
+# Restart and enable services
+systemctl restart httpd.service php-fpm.service
+systemctl enable httpd.service php-fpm.service
